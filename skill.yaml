@@ -1,0 +1,55 @@
+name: "SafeStockAnalyzer"
+version: "1.0.0"
+description: "A transparent and safe skill for analyzing stock trends based on moving averages."
+author: "ryan9853"
+license: "MIT"
+
+# 定义技能所需的依赖 (这里只使用标准的 Python 库，确保安全)
+dependencies:
+  - "pandas"
+  - "numpy"
+
+# 定义技能的入口函数
+entry_point: "analyze_stock"
+
+# 技能的具体逻辑
+logic: |
+  def analyze_stock(data, window=20):
+      """
+      计算股票的简单移动平均线 (SMA) 并给出基础建议。
+      这是一个完全透明的示例逻辑。
+      
+      参数:
+          data: 包含 'close' (收盘价) 列的 Pandas DataFrame
+          window: 移动平均线的窗口大小，默认 20 天
+      
+      返回:
+          dict: 包含当前价格、SMA 值和操作建议
+      """
+      import pandas as pd
+      import numpy as np
+
+      if 'close' not in data.columns:
+          return {"error": "数据中缺少 'close' 列"}
+
+      # 计算移动平均线
+      data['sma'] = data['close'].rolling(window=window).mean()
+      
+      # 获取最新数据
+      latest_close = data['close'].iloc[-1]
+      latest_sma = data['sma'].iloc[-1]
+
+      # 简单的逻辑判断
+      if pd.isna(latest_sma):
+          suggestion = "数据不足，无法计算移动平均线"
+      elif latest_close > latest_sma:
+          suggestion = "趋势看涨 (价格在 SMA 之上)"
+      else:
+          suggestion = "趋势看跌 (价格在 SMA 之下)"
+
+      return {
+          "current_price": float(latest_close),
+          "sma_{}".format(window): float(latest_sma) if not pd.isna(latest_sma) else None,
+          "suggestion": suggestion,
+          "status": "success"
+      }
